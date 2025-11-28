@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import * as api from "./api";     // <-- simple import
+import * as api from "./api"; 
 
 // Creates an empty tax object
 const emptyTax = {
@@ -16,9 +16,16 @@ export default function TaxManagement() {
 
   // Load all taxes
   async function loadTaxes() {
-    const response = await api.getAllTaxes();
-    if (response.ok) {
-      setTaxes(response.data);
+    try {
+      const response = await api.getAllTaxes();
+      if (response.status === 200) {
+        setTaxes(response.data);
+      } else {
+        console.error("Unexpected response:", response);
+      }
+    } catch (error) {
+      console.error("Error loading taxes:", error);
+      alert("Failed to load taxes.");
     }
   }
 
@@ -62,7 +69,7 @@ export default function TaxManagement() {
 
   // Separate update button (same as Select)
   function updateTaxItem(t) {
-    selectTax(t);  // same function reused
+    selectTax(t); // same function reused
   }
 
   // Delete tax
@@ -73,60 +80,77 @@ export default function TaxManagement() {
     }
   }
 
+  // Reset form to add new tax
+  function resetToAddTax() {
+    setTax(emptyTax);
+  }
+
   return (
     <div>
       <h2>Tax Management</h2>
+      
+      <div>
+        <button onClick={loadTaxes}>Refresh Taxes</button>
+        <button onClick={resetToAddTax}>Add Tax</button>
+      </div>
+      
+      <ul>
+        {taxes.length === 0 ? (
+          <li>No tax entries found</li>
+        ) : (
+          taxes.map((t) => (
+            <li key={t.taxFormId}>
+              {t.formType}, {t.filingDate.substring(0, 10)}, {t.totalTaxAmount}
+              <button onClick={() => selectTax(t)}>Select</button>
+              <button onClick={() => updateTaxItem(t)}>Update</button>
+              <button onClick={() => deleteTax(t.taxFormId)}>Delete</button>
+            </li>
+          ))
+        )}
+      </ul>
 
       <form onSubmit={saveTax}>
         <h3>{tax.taxFormId ? "Update Tax" : "Add Tax"}</h3>
-
+        
         <label>Form Type:</label>
-        <input name="formType" value={tax.formType} onChange={handleChange} />
-
-        <br /><br />
-
+        <input
+          name="formType"
+          value={tax.formType}
+          onChange={handleChange}
+        />
+        <br />
+        
         <label>Filing Date:</label>
-        <input type="date" name="filingDate" value={tax.filingDate} onChange={handleChange} />
-
-        <br /><br />
-
-        <label>Total Amount:</label>
+        <input
+          type="date"
+          name="filingDate"
+          value={tax.filingDate}
+          onChange={handleChange}
+        />
+        <br />
+        
+        <label>Total Tax Amount:</label>
         <input
           type="number"
           name="totalTaxAmount"
           value={tax.totalTaxAmount}
           onChange={handleChange}
         />
-
-        <br /><br />
-
+        <br />
+        
         <label>User ID:</label>
-        <input name="userId" value={tax.userId} onChange={handleChange} />
-
-        <br /><br />
-
+        <input
+          type="number"
+          name="userId"
+          value={tax.userId}
+          onChange={handleChange}
+        />
+        <br />
+        
         <button type="submit">
           {tax.taxFormId ? "Update Tax" : "Add Tax"}
         </button>
-
-        <button type="button" onClick={() => setTax(emptyTax)}>
-          Reset
-        </button>
       </form>
-
-      <h3>Existing Taxes</h3>
-
-      <ul>
-        {taxes.map((t) => (
-          <li key={t.taxFormId}>
-            {t.formType} — {t.filingDate.substring(0, 10)} — {t.totalTaxAmount}
-
-            <button onClick={() => selectTax(t)}>Select</button>
-            <button onClick={() => updateTaxItem(t)}>Update</button>   {/* <-- ADDED */}
-            <button onClick={() => deleteTax(t.taxFormId)}>Delete</button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
