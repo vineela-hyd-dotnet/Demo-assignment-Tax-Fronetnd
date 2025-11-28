@@ -1,0 +1,8 @@
+.form-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  row-gap: 10px;
+  column-gap: 15px;
+  margin-bottom: 15px;
+  align-items: center;
+}
